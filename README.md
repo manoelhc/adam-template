@@ -260,17 +260,46 @@ let token = encode(
 )?;
 ```
 
-## OpenTelemetry
+## OpenTelemetry & Observability Stack
 
-The template is configured with OpenTelemetry for observability. By default, it logs traces in JSON format. To export to an OpenTelemetry collector:
+The template includes a complete observability stack with OpenTelemetry integration:
 
-1. Set up an OTLP endpoint (e.g., Jaeger, Tempo)
-2. Configure the endpoint in your environment:
-   ```bash
-   export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
-   ```
+### Quick Start
 
-For detailed setup with Jaeger, Prometheus, and other platforms, see [docs/OPENTELEMETRY.md](docs/OPENTELEMETRY.md).
+```bash
+# Start the full observability stack
+docker compose up -d
+
+# Access the dashboards
+# - Grafana: http://localhost:3001 (admin/admin)
+# - Prometheus: http://localhost:9090
+# - Traefik Dashboard: http://localhost:8080
+```
+
+### Stack Components
+
+- **Traefik**: Reverse proxy and load balancer with automatic service discovery
+- **Prometheus**: Metrics collection from all services
+- **Grafana**: Unified dashboards for metrics, logs, and traces
+- **Loki**: Log aggregation and querying
+- **Promtail**: Automatic log collection from Docker containers
+- **Tempo**: Distributed tracing backend with OTLP support
+
+### Integration
+
+The application automatically sends:
+- **Traces** to Tempo via OTLP (configured in `OTEL_EXPORTER_OTLP_ENDPOINT`)
+- **Logs** to Loki via Promtail (automatic)
+- **Metrics** to Prometheus (if exposed on `/metrics`)
+
+All data is pre-configured and accessible through Grafana with full correlation between logs, metrics, and traces.
+
+### Documentation
+
+- **Quick Start**: [OBSERVABILITY_QUICKSTART.md](OBSERVABILITY_QUICKSTART.md)
+- **Detailed Configuration**: [observability/README.md](observability/README.md)
+- **OpenTelemetry Guide**: [docs/OPENTELEMETRY.md](docs/OPENTELEMETRY.md)
+
 
 ## CI/CD
 
