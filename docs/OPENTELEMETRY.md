@@ -75,58 +75,65 @@ service:
 
 ## Integration with Observability Platforms
 
-### Jaeger (Distributed Tracing)
+The docker-compose.yml includes a complete observability stack with the following components:
 
-1. Run Jaeger:
+### Tempo (Distributed Tracing)
 
-```bash
-docker run -d --name jaeger \
-  -p 16686:16686 \
-  -p 4317:4317 \
-  jaegertracing/all-in-one:latest
-```
+Tempo is pre-configured to receive OTLP traces from the application:
 
-2. Update environment:
+- **Endpoint**: http://tempo:4317 (OTLP gRPC)
+- **UI**: Available through Grafana
+- **Configuration**: `observability/tempo/tempo-config.yml`
 
-```bash
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
-```
-
-3. Access Jaeger UI: http://localhost:16686
+The application automatically sends traces to Tempo when running with docker-compose.
 
 ### Prometheus (Metrics)
 
-Update `otel-collector-config.yaml`:
+Prometheus scrapes metrics from:
+- The application (if `/metrics` endpoint is available)
+- Traefik metrics
+- Loki metrics
+- Its own metrics
 
-```yaml
-exporters:
-  prometheus:
-    endpoint: "0.0.0.0:8889"
+**Configuration**: `observability/prometheus/prometheus.yml`
 
-service:
-  pipelines:
-    metrics:
-      receivers: [otlp]
-      processors: [batch]
-      exporters: [prometheus]
-```
+Access Prometheus UI: http://localhost:9090
 
-### Grafana Tempo (Tracing)
+### Loki & Promtail (Log Aggregation)
 
-```yaml
-exporters:
-  otlp/tempo:
-    endpoint: tempo:4317
-    tls:
-      insecure: true
+**Loki** stores and indexes logs from all containers:
+- **Endpoint**: http://loki:3100
+- **Configuration**: `observability/loki/loki-config.yml`
 
-service:
-  pipelines:
-    traces:
-      receivers: [otlp]
-      processors: [batch]
-      exporters: [otlp/tempo]
-```
+**Promtail** ships logs from Docker containers to Loki:
+- Automatically discovers all containers
+- Adds labels for container name and stream
+- **Configuration**: `observability/promtail/promtail-config.yml`
+
+### Grafana (Visualization)
+
+Grafana provides unified dashboards for:
+- **Metrics**: From Prometheus
+- **Logs**: From Loki
+- **Traces**: From Tempo
+
+**Access**: http://localhost:3001 (admin/admin)
+
+Pre-configured datasources:
+- Prometheus (metrics)
+- Loki (logs)
+- Tempo (traces with log/metric correlation)
+
+### Traefik (Reverse Proxy & Metrics)
+
+Traefik provides:
+- Reverse proxy for the application
+- Automatic service discovery
+- Metrics exposure for Prometheus
+- Dashboard for monitoring routes
+
+**Dashboard**: http://localhost:8080
+**Metrics**: http://localhost:8082/metrics
 
 ## Using Tracing in Your Code
 
@@ -181,25 +188,53 @@ tracing::error!(
 
 ## Docker Compose Example
 
-Add to `docker-compose.yml`:
+The project includes a complete observability stack in `docker-compose.yml`:
 
 ```yaml
 services:
-  jaeger:
-    image: jaegertracing/all-in-one:latest
-    ports:
-      - "16686:16686"  # Jaeger UI
-      - "4317:4317"    # OTLP gRPC
-    environment:
-      - COLLECTOR_OTLP_ENABLED=true
-
-  app:
-    # ... existing config ...
-    environment:
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317
-    depends_on:
-      - jaeger
+  # Reverse Proxy
+  traefik:        # Dashboard: http://localhost:8080
+  
+  # Application
+  app:            # API: http://localhost:80 (via Traefik)
+  
+  # Observability Stack
+  tempo:          # Distributed tracing backend
+  prometheus:     # Metrics collection: http://localhost:9090
+  loki:           # Log aggregation
+  promtail:       # Log shipping to Loki
+  grafana:        # Dashboards: http://localhost:3001
 ```
+
+### Starting the Observability Stack
+
+```bash
+# Start all services including observability
+docker compose up -d
+
+# Start only the observability stack
+docker compose up -d traefik prometheus grafana loki promtail tempo
+
+# View logs
+docker compose logs -f grafana
+```
+
+### Accessing the Services
+
+- **Application**: http://localhost:80 (via Traefik)
+- **Grafana**: http://localhost:3001 (admin/admin)
+- **Prometheus**: http://localhost:9090
+- **Traefik Dashboard**: http://localhost:8080
+- **Tempo**: http://localhost:3200
+
+The app automatically exports traces to Tempo via the `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable.
+
+### Grafana Datasources
+
+Grafana is pre-configured with the following datasources:
+- **Prometheus**: Metrics from app, Traefik, and other services
+- **Loki**: Aggregated logs from all containers
+- **Tempo**: Distributed traces with correlation to logs and metrics
 
 ## Troubleshooting
 
