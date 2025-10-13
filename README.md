@@ -25,6 +25,23 @@ Template for Rust/Axum REST API applications with PostgreSQL and Redis.
 
 ## Quick Start
 
+### Option 1: Automated Setup (Recommended)
+
+Run the quickstart script for automated setup:
+
+```bash
+./quickstart.sh
+```
+
+This script will:
+- Check prerequisites
+- Create `.env` file
+- Start Docker services
+- Build the project
+- Run tests
+
+### Option 2: Manual Setup
+
 ### 1. Clone and Setup
 
 ```bash
@@ -66,6 +83,23 @@ The server will start on `http://localhost:3000`
 - `GET /swagger-ui` - Swagger UI for interactive API documentation
 
 ## Development
+
+### Using Make Commands
+
+The project includes a Makefile for common development tasks:
+
+```bash
+make help          # Show all available commands
+make build         # Build the project
+make test          # Run tests
+make lint          # Run clippy
+make format        # Format code
+make docker-up     # Start docker services
+make run           # Start docker and run the app
+make ci            # Run all CI checks locally
+```
+
+For a full list of commands, run `make help`.
 
 ### Running Tests
 
@@ -168,6 +202,8 @@ The template includes JWT middleware that can be enabled for protected routes. T
 2. Include the token in the `Authorization` header: `Bearer <token>`
 3. Uncomment the protected route example in `src/main.rs`
 
+For detailed examples, code snippets, and best practices, see [docs/JWT_AUTH.md](docs/JWT_AUTH.md).
+
 Example JWT generation (using jsonwebtoken):
 
 ```rust
@@ -195,6 +231,8 @@ The template is configured with OpenTelemetry for observability. By default, it 
    ```bash
    export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
    ```
+
+For detailed setup with Jaeger, Prometheus, and other platforms, see [docs/OPENTELEMETRY.md](docs/OPENTELEMETRY.md).
 
 ## CI/CD
 
