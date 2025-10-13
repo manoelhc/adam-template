@@ -30,6 +30,13 @@ target
 *.swo
 *~
 
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+.docker/
+
 
 
 # Added by cargo
