@@ -1,6 +1,6 @@
 # Makefile for adam-template
 
-.PHONY: help build test lint format clean docker-up docker-down run dev
+.PHONY: help build test lint format clean docker-up docker-down docker-observability run dev
 
 help: ## Show this help message
 	@echo 'Usage: make [target]'
@@ -30,16 +30,28 @@ clean: ## Clean build artifacts
 	cargo clean
 
 docker-up: ## Start docker containers (postgres and redis)
-	docker-compose up -d postgres redis
+	docker compose up -d postgres redis
 
 docker-down: ## Stop docker containers
-	docker-compose down
+	docker compose down
 
 docker-build: ## Build docker image
-	docker-compose build
+	docker compose build
 
 docker-run: ## Run the application in docker
-	docker-compose up
+	docker compose up
+
+docker-observability: ## Start the full observability stack
+	docker compose up -d traefik prometheus grafana loki promtail tempo
+
+docker-all: ## Start all services including observability
+	docker compose up -d
+
+docker-logs: ## View logs from all services
+	docker compose logs -f
+
+docker-status: ## Show status of all services
+	docker compose ps
 
 run: docker-up ## Run the application locally
 	cargo run

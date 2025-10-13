@@ -11,6 +11,7 @@ Template for Rust/Axum REST API applications with PostgreSQL and Redis.
 - ✅ **CORS** middleware
 - ✅ **OpenAPI/Swagger** documentation
 - ✅ **OpenTelemetry** (metrics, tracing, logging)
+- ✅ **Complete Observability Stack** (Traefik, Prometheus, Grafana, Loki, Tempo)
 - ✅ **Unit Tests** in separate test files
 - ✅ **CI Pipeline** with GitHub Actions
 - ✅ **Pre-commit Hooks** for code quality
@@ -180,19 +181,37 @@ docker pull ghcr.io/manoelhc/adam-template:1.0.0
 
 ### Build and Run with Docker Compose
 
+The project includes a complete observability stack with Traefik, Prometheus, Grafana, Loki, and Tempo.
+
 ```bash
-# Build and start all services
-docker-compose up --build
+# Build and start all services (app + databases + observability)
+docker compose up --build
 
 # Run in detached mode
-docker-compose up -d --build
+docker compose up -d --build
+
+# Start only databases (for local development)
+docker compose up -d postgres redis
+
+# Start the full observability stack
+docker compose up -d traefik prometheus grafana loki promtail tempo
 
 # Stop all services
-docker-compose down
+docker compose down
 
 # Stop and remove volumes
-docker-compose down -v
+docker compose down -v
 ```
+
+**Access Points:**
+- Application (via Traefik): http://localhost:80
+- Grafana (Dashboards): http://localhost:3001 (admin/admin)
+- Prometheus (Metrics): http://localhost:9090
+- Traefik Dashboard: http://localhost:8080
+- Swagger UI: http://localhost:80/swagger-ui
+
+See [observability/README.md](observability/README.md) for detailed documentation on the observability stack.
+
 
 ### Build Docker Image Locally
 
