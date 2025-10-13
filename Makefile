@@ -56,6 +56,7 @@ install-tools: ## Install development tools
 
 setup-hooks: ## Setup git pre-commit hooks
 	pre-commit install
+	pre-commit install --hook-type commit-msg
 
 migrate-up: ## Run database migrations
 	sqlx migrate run --database-url postgres://postgres:postgres@localhost:5432/adam_db

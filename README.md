@@ -159,6 +159,25 @@ sqlx migrate revert --database-url postgres://postgres:postgres@localhost:5432/a
 
 ## Docker Deployment
 
+### Using Pre-built Images from GitHub Container Registry
+
+```bash
+# Pull the latest image
+docker pull ghcr.io/manoelhc/adam-template:latest
+
+# Run the container
+docker run -d \
+  -p 3000:3000 \
+  -e DATABASE_URL=postgres://user:pass@host:5432/db \
+  -e REDIS_URL=redis://host:6379 \
+  -e JWT_SECRET=your-secret \
+  --name adam-template \
+  ghcr.io/manoelhc/adam-template:latest
+
+# Or use a specific version
+docker pull ghcr.io/manoelhc/adam-template:1.0.0
+```
+
 ### Build and Run with Docker Compose
 
 ```bash
@@ -175,7 +194,7 @@ docker-compose down
 docker-compose down -v
 ```
 
-### Build Docker Image Only
+### Build Docker Image Locally
 
 ```bash
 docker build -t adam-template .
@@ -236,12 +255,37 @@ For detailed setup with Jaeger, Prometheus, and other platforms, see [docs/OPENT
 
 ## CI/CD
 
-The project includes a GitHub Actions workflow (`.github/workflows/ci.yml`) that:
+The project includes GitHub Actions workflows for continuous integration and deployment:
 
+### CI Workflow (`.github/workflows/ci.yml`)
+
+Runs on every push and pull request to main:
 - Runs tests with PostgreSQL and Redis services
 - Checks code formatting with `cargo fmt`
 - Runs linter with `cargo clippy`
 - Builds the release binary
+
+### Release Workflow (`.github/workflows/release.yml`)
+
+Automatically creates releases on every push to main:
+- Analyzes commits using [Conventional Commits](https://www.conventionalcommits.org/)
+- Generates semantic version tags (e.g., v1.2.3)
+- Creates GitHub releases with changelogs
+- Builds and pushes Docker images to GitHub Container Registry
+
+**Version Bumping:**
+- `feat:` - Minor version bump (1.0.0 → 1.1.0)
+- `fix:`, `perf:` - Patch version bump (1.0.0 → 1.0.1)
+- `BREAKING CHANGE:` or `!` - Major version bump (1.0.0 → 2.0.0)
+
+**Docker Images:**
+Docker images are automatically published to `ghcr.io/manoelhc/adam-template` with tags:
+- `latest` - Latest release
+- `1.2.3` - Specific version
+- `1.2` - Minor version
+- `1` - Major version
+
+For detailed information about the release process, see [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Project Structure
 

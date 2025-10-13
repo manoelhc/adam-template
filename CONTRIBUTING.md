@@ -18,6 +18,12 @@ Thank you for your interest in contributing to adam-template!
    ```bash
    make setup-hooks
    ```
+   
+   This installs git hooks that will:
+   - Check commit message format (Conventional Commits)
+   - Format code with rustfmt
+   - Run clippy linter
+   - Run tests before commit
 
 4. **Start Dependencies**
    ```bash
@@ -68,16 +74,55 @@ make test        # Run tests
    ```
 
 2. **Make Your Changes**
-   - Write clear, concise commit messages
+   - Write clear, concise commit messages following [Conventional Commits](https://www.conventionalcommits.org/)
    - Add tests for new functionality
    - Update documentation as needed
 
-3. **Test Your Changes**
+3. **Commit Message Format**
+   
+   All commit messages must follow the Conventional Commits specification:
+   
+   ```
+   <type>(<scope>): <subject>
+   
+   <body>
+   
+   <footer>
+   ```
+   
+   **Types:**
+   - `feat`: A new feature
+   - `fix`: A bug fix
+   - `docs`: Documentation only changes
+   - `style`: Code style changes (formatting, missing semi-colons, etc)
+   - `refactor`: Code change that neither fixes a bug nor adds a feature
+   - `perf`: Performance improvements
+   - `test`: Adding or updating tests
+   - `build`: Changes to build system or dependencies
+   - `ci`: Changes to CI configuration files and scripts
+   - `chore`: Other changes that don't modify src or test files
+   
+   **Examples:**
+   ```bash
+   git commit -m "feat(api): add user authentication endpoint"
+   git commit -m "fix(redis): resolve connection timeout issue"
+   git commit -m "docs: update API documentation for v2"
+   git commit -m "chore(deps): update axum to 0.8"
+   ```
+   
+   **Breaking Changes:**
+   ```bash
+   git commit -m "feat(api)!: change user endpoint response format
+   
+   BREAKING CHANGE: User endpoint now returns snake_case instead of camelCase"
+   ```
+
+4. **Test Your Changes**
    ```bash
    make ci
    ```
 
-4. **Submit a Pull Request**
+5. **Submit a Pull Request**
    - Provide a clear description of the changes
    - Reference any related issues
    - Ensure all CI checks pass
